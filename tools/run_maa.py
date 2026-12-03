@@ -53,7 +53,7 @@ def main() -> int:
         Device.completed(controller.post_connection(), "连接 MuMu")
         tasker = Tasker()
         tasker.bind(resource, controller)
-        entries = {"startup": "CangwuStartup", "check": "CangwuCheck", "base": "CangwuBase", "expedition": "CangwuExpedition", "mail": "CangwuMail", "friends": "CangwuFriends", "event": "CangwuEvent", "endurance": "CangwuEndurance", "arena": "CangwuArena", "universe": "CangwuUniverse", "bar_chat": "CangwuBarChat", "bingo": "CangwuBingo", "missions": "CangwuMissions", "pass": "CangwuPass"}
+        entries = {"startup": "CangwuStartup", "check": "CangwuCheck", "base": "CangwuBase", "expedition": "CangwuExpedition", "mail": "CangwuMail", "friends": "CangwuFriends", "free_gifts": "CangwuFreeGifts", "event": "CangwuEvent", "event_shop": "CangwuEventShop", "event_bartender": "CangwuEventBartender", "event_story": "CangwuEventStory", "event_missions": "CangwuEventMissions", "firelight": "CangwuFirelight", "endurance": "CangwuEndurance", "arena": "CangwuArena", "universe": "CangwuUniverse", "bar_chat": "CangwuBarChat", "bingo": "CangwuBingo", "missions": "CangwuMissions", "pass": "CangwuPass"}
         from cangwu.resource_catalog import RESOURCE_DUNGEONS
         entries.update({key: value["entry"] for key, value in RESOURCE_DUNGEONS.items()})
         for key in args.tasks.split(","):

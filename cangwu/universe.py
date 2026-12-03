@@ -44,12 +44,19 @@ def free_matches(frame: Frame) -> int:
     raise Halt("宇宙武道会免费匹配次数未读清，未匹配或购买次数。")
 
 
+def tournament_ended(frame: Frame) -> bool:
+    return (not frame.is_loading() and not frame.paid_dialog() and not frame.reward()
+            and frame.has(TITLE, region=(240, 0, 435, 85), exact=True, confidence=.9)
+            and frame.has("活动任务", region=(50, 620, 260, 710), exact=True)
+            and frame.has("活动已结束", region=(850, 580, 1180, 680), exact=True, confidence=.9))
+
+
 def open_tournament(ctx: Context) -> Frame | None:
     frame = open_activity(ctx, TITLE, lambda f: f.has(TITLE, region=(450, 120, 1000, 250), exact=True, confidence=.9))
     if frame is None:
         return None
     ctx.text(frame, "点击进入", region=(970, 480, 1220, 650), exact=True)
-    return ctx.wait(tournament_page, TITLE + "主页面")
+    return ctx.wait(lambda f: tournament_page(f) or tournament_ended(f), TITLE + "主页面")
 
 
 def request_match(ctx: Context, frame: Frame, state: dict, path) -> Frame:
@@ -197,6 +204,9 @@ def universe(ctx: Context) -> None:
     else:
         frame = open_tournament(ctx)
         if frame is None:
+            return
+        if tournament_ended(frame):
+            ctx.result(TITLE, "already_done", "宇宙武道会活动已结束，跳过。", frame)
             return
     initial = free_matches(frame)
     for _ in range(initial):

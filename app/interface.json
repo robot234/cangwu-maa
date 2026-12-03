@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "CangwuMaa",
   "label": "苍雾世界 · 日常助手",
-  "version": "0.4.15",
+  "version": "0.4.16",
   "description": "description.md",
   "welcome": "welcome.md",
   "icon": "icon.png",
@@ -17,7 +17,7 @@
   "resource": [
     {
       "name": "OfficialCN",
-      "label": "国服 · 闪耀之始",
+      "label": "国服 · 风雪薄明",
       "path": [
         "./resource"
       ]
@@ -42,6 +42,9 @@
     },
     {
       "name": "作战"
+    },
+    {
+      "name": "风雪薄明"
     },
     {
       "name": "领奖"
@@ -1319,17 +1322,17 @@
     },
     {
       "name": "event",
-      "label": "活动扫荡 · 闪耀之始-7",
+      "label": "废墟上的方阵 · 活动扫荡（地狱）",
       "entry": "CangwuEvent",
       "group": [
-        "作战"
+        "风雪薄明"
       ],
       "default_check": true,
       "option": [
         "reserve_stamina",
         "auto_stamina"
       ],
-      "description": "艾吉斯·未解之谜：扫荡「闪耀之始-7」，每次42体力，探索截止2026年11月29日23:00（北京时间）。默认只用现有体力；自动补体力须另开开关并设置额度。",
+      "description": "风雪薄明 → 废墟上的方阵：扫荡「“锡蒙利”讨伐战·地狱」，每次25体力，探索截止2026年12月29日23:00（北京时间）。默认只用现有体力；自动补体力须另开开关并设置额度。",
       "pipeline_override": {
         "CangwuParam_stamina_settings": {
           "action": {
@@ -1369,6 +1372,290 @@
           }
         }
       }
+    },
+    {
+      "name": "event_shop",
+      "label": "篝火酒吧 · 活动商店兑换",
+      "entry": "CangwuEventShop",
+      "group": [
+        "风雪薄明"
+      ],
+      "default_check": true,
+      "option": [
+        "event_shop_all",
+        "event_shop_daily_shield"
+      ],
+      "pipeline_override": {
+        "CangwuParam_event_shop_all": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": true,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_daily_shield": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": true,
+                "quantity": 5
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_elite_ticket": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_resonance_factor": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_bartender_token": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_echo_gold": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_echo_goruka": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_echo_purple": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_echo_blue": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_perfect_core10": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_core_block10": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_core_chip10": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_core_fragment10": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_energy_concentrate": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_star_fragment10": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_secret_report": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_snowstorm_cg": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_origin_stone10": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        },
+        "CangwuParam_event_shop_shield1000": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": false,
+                "quantity": 0
+              }
+            }
+          }
+        }
+      },
+      "description": "风雪薄明 → 篝火酒吧（活动商店）：支持「全部兑换」按顺序清仓，也可关闭后自选商品；代币不足时暂停并留待次日自动续兑。每日兑换次数不足保底值时，自动兑换最后一项无限换的盾币*100补齐任务。"
+    },
+    {
+      "name": "event_bartender",
+      "label": "全自动调酒机 · 投币与炉边逸话",
+      "entry": "CangwuEventBartender",
+      "group": [
+        "风雪薄明"
+      ],
+      "default_check": true,
+      "description": "风雪薄明 → 全自动调酒机：使用活动商店换到的全自动调酒代币投币运行调酒机，再自动进入炉边逸话跳过新解锁的支线剧情。"
+    },
+    {
+      "name": "event_story",
+      "label": "踏开雪幕 · 活动剧情（自动跳过）",
+      "entry": "CangwuEventStory",
+      "group": [
+        "风雪薄明"
+      ],
+      "default_check": true,
+      "description": "风雪薄明 → 踏开雪幕（故事章节）：自动推进并跳过所有已解锁的0体力活动剧情、领取首通奖励；遇到作战关卡自动停止不手打。"
+    },
+    {
+      "name": "event_missions",
+      "label": "预案笔记 · 活动任务领奖",
+      "entry": "CangwuEventMissions",
+      "group": [
+        "风雪薄明"
+      ],
+      "default_check": true,
+      "description": "风雪薄明 → 预案笔记（活动任务）：一键领取每日任务及成就任务奖励，不消耗任何资源。建议放在活动扫荡之后；活动结束、找不到入口时自动跳过。"
+    },
+    {
+      "name": "firelight",
+      "label": "不再停滞的火光 · 限时签到",
+      "entry": "CangwuFirelight",
+      "group": [
+        "风雪薄明"
+      ],
+      "default_check": true,
+      "description": "活动合集 → 不再停滞的火光：一键领取每日登录签到奖励，同日重跑跳过；活动结束、找不到入口时自动跳过。"
     },
     {
       "name": "endurance",
@@ -7013,6 +7300,827 @@
                 "enabled": true,
                 "quantity": "{times}",
                 "total": "{total}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "choice_event_shop_elite_ticket": {
+      "type": "switch",
+      "label": "精英调度券（限10 · 750代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_elite_ticket": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_elite_ticket": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_resonance_factor": {
+      "type": "switch",
+      "label": "超越共鸣因子（限2 · 1000代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_resonance_factor": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_resonance_factor": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_bartender_token": {
+      "type": "switch",
+      "label": "全自动调酒代币（限6 · 500代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_bartender_token": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_bartender_token": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_echo_gold": {
+      "type": "switch",
+      "label": "耀闪的残响（限20 · 1875代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_echo_gold": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_echo_gold": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_echo_goruka": {
+      "type": "switch",
+      "label": "戈露卡的残响（限120 · 200代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_echo_goruka": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_echo_goruka": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_echo_purple": {
+      "type": "switch",
+      "label": "绀紫的残响（限50 · 300代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_echo_purple": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_echo_purple": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_echo_blue": {
+      "type": "switch",
+      "label": "湛苍的残响（限100 · 50代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_echo_blue": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_echo_blue": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_perfect_core10": {
+      "type": "switch",
+      "label": "完美核心结晶*10（限20 · 150代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_perfect_core10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_perfect_core10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_core_block10": {
+      "type": "switch",
+      "label": "原始核心晶块*10（限40 · 50代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_core_block10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_core_block10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_core_chip10": {
+      "type": "switch",
+      "label": "原始核心晶片*10（限300 · 25代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_core_chip10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_core_chip10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_core_fragment10": {
+      "type": "switch",
+      "label": "原始核心碎片*10（限1000 · 15代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_core_fragment10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_core_fragment10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_energy_concentrate": {
+      "type": "switch",
+      "label": "浓缩能量合剂（限10 · 150代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_energy_concentrate": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_energy_concentrate": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_star_fragment10": {
+      "type": "switch",
+      "label": "幻化星碎*10（限30 · 30代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_star_fragment10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_star_fragment10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_secret_report": {
+      "type": "switch",
+      "label": "绝密报告资料（限60 · 60代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_secret_report": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_secret_report": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_snowstorm_cg": {
+      "type": "switch",
+      "label": "风雪薄明（限1 · 500代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_snowstorm_cg": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_snowstorm_cg": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_origin_stone10": {
+      "type": "switch",
+      "label": "共鸣原石*10（限30 · 10代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_origin_stone10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_origin_stone10": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "choice_event_shop_shield1000": {
+      "type": "switch",
+      "label": "盾币*1000（限500 · 4代币）",
+      "default_case": "No",
+      "cases": [
+        {
+          "name": "No",
+          "label": "不兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_shield1000": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Yes",
+          "label": "按顺序兑换",
+          "pipeline_override": {
+            "CangwuParam_event_shop_shield1000": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "event_shop_all": {
+      "type": "switch",
+      "label": "全部兑换（按顺序清仓限购商品）",
+      "default_case": "Yes",
+      "cases": [
+        {
+          "name": "Yes",
+          "label": "开启（按列表顺序全换）",
+          "pipeline_override": {
+            "CangwuParam_event_shop_all": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": true,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "No",
+          "label": "关闭（仅换下方勾选商品）",
+          "option": [
+            "choice_event_shop_elite_ticket",
+            "choice_event_shop_resonance_factor",
+            "choice_event_shop_bartender_token",
+            "choice_event_shop_echo_gold",
+            "choice_event_shop_echo_goruka",
+            "choice_event_shop_echo_purple",
+            "choice_event_shop_echo_blue",
+            "choice_event_shop_perfect_core10",
+            "choice_event_shop_core_block10",
+            "choice_event_shop_core_chip10",
+            "choice_event_shop_core_fragment10",
+            "choice_event_shop_energy_concentrate",
+            "choice_event_shop_star_fragment10",
+            "choice_event_shop_secret_report",
+            "choice_event_shop_snowstorm_cg",
+            "choice_event_shop_origin_stone10",
+            "choice_event_shop_shield1000"
+          ],
+          "pipeline_override": {
+            "CangwuParam_event_shop_all": {
+              "action": {
+                "type": "Custom",
+                "param": {
+                  "custom_action": "CangwuParameter",
+                  "custom_action_param": {
+                    "enabled": false,
+                    "quantity": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "event_shop_daily_shield": {
+      "type": "input",
+      "label": "每日保底兑换无限盾币次数（完成商店兑换任务）",
+      "inputs": [
+        {
+          "name": "times",
+          "label": "每日最少兑换次数（不足则买最后无限换的盾币*100补齐，0表示关闭）",
+          "default": "5",
+          "pipeline_type": "int",
+          "verify": "^(?:[0-9]|1[0-9]|20)$",
+          "pattern_msg": "请输入0～20"
+        }
+      ],
+      "pipeline_override": {
+        "CangwuParam_event_shop_daily_shield": {
+          "action": {
+            "type": "Custom",
+            "param": {
+              "custom_action": "CangwuParameter",
+              "custom_action_param": {
+                "enabled": true,
+                "quantity": "{times}"
               }
             }
           }

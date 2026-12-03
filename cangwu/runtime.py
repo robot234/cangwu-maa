@@ -293,9 +293,25 @@ class Context:
                 self.text(frame, "奖励", region=(780, 600, 1010, 710), exact=True, reason="返回通行证奖励列表")
                 self.wait(lambda f: f.has("通行证", region=(180, 0, 550, 90)) and not f.has("当期任务"), "通行证奖励列表")
                 continue
-            if frame.has("商城系统", region=(180, 0, 450, 90)) and frame.has("是否购买", region=(350, 140, 850, 225)):
-                self.text(frame, "取消", region=(300, 460, 620, 550), exact=True, reason="关闭未提交的商品兑换窗口")
+            if frame.has("跳过", region=(1130, 15, 1270, 150), exact=True) and frame.has("NEW", region=(1080, 250, 1260, 355)):
+                self.text(frame, "跳过", region=(1130, 15, 1270, 150), exact=True, reason="跳过新角色／道具获得演出")
+                self.pause(1.0)
+                continue
+            if frame.has("是否前往下一关", "是否跳过剧情", region=(450, 250, 830, 355)) and frame.has("取消", region=(300, 380, 620, 475), exact=True):
+                self.text(frame, "取消", region=(300, 380, 620, 475), exact=True, reason="关闭剧情提示弹窗")
+                self.wait(lambda f: not f.has("是否前往下一关", "是否跳过剧情", region=(450, 250, 830, 355)), "剧情提示弹窗关闭")
+                continue
+            if frame.has("商城系统", "活动商店", region=(180, 0, 450, 90)) and frame.has("是否购买", region=(350, 140, 850, 225)):
+                self.text(frame, "取消", region=(300, 460, 620, 560), exact=True, reason="关闭未提交的商品兑换窗口")
                 self.wait(lambda f: not f.has("是否购买", region=(350, 140, 850, 225)), "商品兑换窗口关闭")
+                continue
+            if frame.has("作战开始", region=(900, 540, 1260, 710)) and frame.has("阵型", region=(0, 120, 100, 220)):
+                self.tap(frame, (25, 38), "离开作战布阵页面")
+                self.wait(lambda f: not f.has("作战开始", region=(900, 540, 1260, 710)), "返回上一页")
+                continue
+            if frame.has("试炼章节", region=(180, 0, 450, 90)) and frame.has("TOUCH TO EXIT", region=(500, 625, 780, 690)):
+                self.text(frame, "TOUCH TO EXIT", region=(500, 625, 780, 690), exact=True, reason="关闭试炼关卡详情弹窗")
+                self.wait(lambda f: not f.has("TOUCH TO EXIT", region=(500, 625, 780, 690)), "试炼详情弹窗关闭")
                 continue
             home = template_match(frame, ROOT / "assets/home_icon.png", (125, 5, 220, 70), .9)
             if home:
@@ -303,7 +319,7 @@ class Context:
                 self.wait(lambda f: f.is_home(), "游戏大厅")
                 continue
             # A top-left back control is used only on identified in-game pages.
-            title = frame.find("指挥室", "战斗副本", "作战演习", "邮件", "好友", "任务", "通行证", "限时活动", "商城系统", region=(180, 5, 450, 90))
+            title = frame.find("指挥室", "战斗副本", "作战演习", "邮件", "好友", "任务", "通行证", "限时活动", "试炼章节", "故事章节", "支线剧情", "活动任务", "活动商店", "宇宙武道会", "商城系统", region=(180, 5, 450, 90))
             if title:
                 self.tap(frame, (25, 38), "点击游戏内返回按钮")
                 self.wait(lambda f: f.is_home() or not f.has(title.text, region=(180, 5, 450, 90)), "返回上一页")

@@ -36,7 +36,8 @@ def prepare_adb(env: dict[str, str]) -> str:
     config = settings()["device"]
     port = validate_port(config.get("adb_server_port", 15037))
     try:
-        with socket.create_connection(("127.0.0.1", port), timeout=1) as sock:
+        # Windows loopback takes ~2s to return WSAECONNREFUSED when no ADB daemon is listening.
+        with socket.create_connection(("127.0.0.1", port), timeout=4) as sock:
             sock.settimeout(2)
             sock.sendall(b"000chost:version")
             if sock.recv(4) != b"OKAY":
@@ -142,6 +143,22 @@ def ensure_activity_tasks() -> None:
             tasks.insert(position, {"id": str(uuid.uuid4()), "taskName": name, "enabled": True,
                           "enabledByController": {instance.get("controllerName", "MuMu"): True},
                           "optionValues": {}, "expanded": False})
+            changed = True
+        snowstorm_order = ("event_shop", "event_bartender", "event_story", "event_missions", "firelight")
+        for idx, name in enumerate(snowstorm_order):
+            if name in names:
+                continue
+            anchor = next((i for i, task in enumerate(tasks) if task.get("taskName") == "event"), None)
+            if anchor is not None:
+                # Insert right after event and any earlier snowstorm sub-modules.
+                earlier = set(snowstorm_order[:idx])
+                position = max([anchor] + [i for i, task in enumerate(tasks) if task.get("taskName") in earlier]) + 1
+            else:
+                position = next((i for i, task in enumerate(tasks) if task.get("taskName") == "endurance"), len(tasks))
+            tasks.insert(position, {"id": str(uuid.uuid4()), "taskName": name, "enabled": True,
+                          "enabledByController": {instance.get("controllerName", "MuMu"): True},
+                          "optionValues": {}, "expanded": False})
+            names.add(name)
             changed = True
         instance["tasks"] = tasks
     if changed:

@@ -9,7 +9,7 @@ import numpy as np
 from .runtime import CST, ROOT, Context, Halt, NeedsSetup
 from .vision import Frame, Word, normalized, template_match
 
-CLAIM_ALL = ("一键领取", "-键领取", "键领取", "全部领取", "一键收取", "领取全部")
+CLAIM_ALL = ("一键领取", "-键领取", "键领取", "一建领取", "-建领取", "建领取", "一鍵領取", "-鍵領取", "鍵領取", "全部领取", "一键收取", "领取全部")
 
 
 def integer(frame: Frame, region: tuple[int, int, int, int]) -> int | None:
@@ -247,14 +247,58 @@ def level_up_stamina(frame: Frame, expected: int) -> tuple[int, int]:
     return pair
 
 
+def _trial_stage_matches(frame: Frame, config: dict, region: tuple[int, int, int, int]) -> bool:
+    tokens = config.get("stage_tokens") or [config["stage"]]
+    return all(frame.has(token, region=region) for token in tokens)
+
+
+def _trial_stage_button(frame: Frame, config: dict) -> Word | None:
+    region = (860, 120, 1180, 680)
+    word = frame.find(config["stage"], region=region)
+    if word is not None:
+        return word
+    tokens = config.get("stage_tokens") or []
+    if not tokens:
+        return None
+    for candidate in frame.words:
+        if candidate.confidence < .73:
+            continue
+        x, y = candidate.center
+        if not (region[0] <= x <= region[2] and region[1] <= y <= region[3]):
+            continue
+        text = normalized(candidate.text)
+        if all(normalized(token) in text for token in tokens):
+            return candidate
+    return None
+
+
+def _trial_list_page(frame: Frame, config: dict) -> bool:
+    return (not frame.is_loading() and not frame.reward()
+            and frame.has("试炼章节", region=(180, 0, 450, 90))
+            and not frame.has("TOUCH TO EXIT", region=(500, 625, 780, 690))
+            and _trial_stage_button(frame, config) is not None)
+
+
+def _trial_detail_modal(frame: Frame, config: dict) -> bool:
+    return (not frame.is_loading() and not frame.reward()
+            and frame.has("试炼章节", region=(180, 0, 450, 90))
+            and _trial_stage_matches(frame, config, (140, 110, 560, 195))
+            and frame.has("扫荡", region=(640, 535, 815, 620), exact=True)
+            and frame.has("开始", region=(840, 535, 960, 620), exact=True))
+
+
 def finish_event_sweep(ctx: Context, state: dict, receipt_path) -> None:
     from .feature_config import save_state
 
     pending = state["pending"]
     def ready(frame: Frame) -> bool:
+        if frame.has("扫荡结算") or frame.level_up_prompt():
+            return False
+        if pending.get("mode") == "trial":
+            return (frame.has("试炼章节", region=(180, 0, 450, 90))
+                    and frame.number_fraction((1080, 0, 1279, 85)) is not None)
         return (frame.has("限时活动")
-                and frame.has(pending["stage"], region=(790, 70, 1279, 180))
-                and not frame.has("扫荡结算") and not frame.level_up_prompt())
+                and frame.has(pending["stage"], region=(790, 70, 1279, 180)))
 
     frame = ctx.wait(lambda f: f.level_up_prompt() or ready(f), "活动扫荡后地图或升级奖励")
     if frame.level_up_prompt():
@@ -287,6 +331,7 @@ def event(ctx: Context, *, preview_only: bool = False) -> None:
     receipt_path = ROOT / "runtime/state/event.json"
     state = event_ledger(receipt_path)
     config = ctx.config["event"]
+    mode = config.get("mode", "map")
     if datetime.now(CST) >= datetime.fromisoformat(config["expires_at"]):
         raise NeedsSetup("当前活动配置已到期；请重新选择活动入口和关卡。")
     frame = ctx.home()
@@ -294,30 +339,68 @@ def event(ctx: Context, *, preview_only: bool = False) -> None:
     if entry is None:
         raise NeedsSetup("没有识别到已记录的活动横幅，可能已经换活动；请重新记录活动入口。")
     ctx.tap(frame, entry, f"进入活动：{config['name']}")
-    frame = ctx.wait(lambda f: f.has("限时活动", region=(230, 0, 440, 90)) and f.has(config["chapter"]), "活动关卡地图")
-    if not frame.has(config["stage"], region=(350, 70, 1100, 600)):
-        chapter = frame.find(config["chapter"], region=(1140, 180, 1279, 470), exact=True)
-        if chapter:
-            ctx.tap(frame, chapter.center, f"选择章节：{config['chapter']}")
-        frame = ctx.wait(lambda f: f.has(config["stage"], region=(350, 70, 1100, 600)), "指定活动关卡")
-    ctx.text(frame, config["stage"], region=(350, 70, 1100, 600), reason=f"选择 {config['stage']}")
-    frame = ctx.wait(lambda f: f.has("扫荡", region=(790, 600, 970, 710)) and f.has("作战准备"), "活动关卡详情")
-    if not frame.has(config["stage"], region=(790, 70, 1279, 180)):
-        raise Halt("关卡详情不是指定关卡，拒绝消耗体力。")
     cost, reserve = int(config["stamina_cost"]), int(config.get("reserve_stamina", 0))
-    from .shops import field_integer
-    if field_integer(frame, (1160, 630, 1235, 690)) != cost:
-        raise Halt("活动关卡单次体力与配置不一致，未补体力或开始扫荡。")
-    stamina = frame.number_fraction((1080, 0, 1279, 85))
-    if stamina is None:
-        raise Halt("无法读清现有体力，拒绝扫荡。")
     from .stamina import ensure_stamina
-    # This task clears existing stamina. Refill only for one sweep, once per
-    # entry; never turn it into a refill/clear loop.
-    frame = ensure_stamina(ctx, frame, reserve + cost,
-        lambda f: f.has(config["stage"], region=(790, 70, 1279, 180))
-                  and f.has("作战准备") and f.has("扫荡", region=(790, 600, 970, 710), exact=True),
-        preview_only=preview_only)
+    if mode == "trial":
+        frame = ctx.wait(lambda f: f.has("限时活动", region=(230, 0, 440, 90))
+                         and f.has(config["chapter"], region=(860, 460, 1260, 640)), "活动主页面")
+        ctx.text(frame, config["chapter"], region=(860, 460, 1260, 640), reason=f"进入 {config['chapter']}")
+        frame = ctx.wait(lambda f: _trial_list_page(f, config), "试炼章节列表")
+        stage_word = _trial_stage_button(frame, config)
+        if stage_word is None:
+            raise Halt(f"没有识别到试炼关卡「{config['stage']}」，停止操作。")
+        ctx.tap(frame, stage_word.center, f"选择 {config['stage']}")
+        frame = ctx.wait(lambda f: _trial_detail_modal(f, config), "试炼关卡详情")
+        start_cost = frame.number_fraction((940, 540, 1100, 615))
+        if start_cost is None or start_cost[1] != cost:
+            raise Halt("活动关卡单次体力与配置不一致，未补体力或开始扫荡。")
+        stamina = frame.number_fraction((1080, 0, 1279, 85))
+        if stamina is None:
+            raise Halt("无法读清现有体力，拒绝扫荡。")
+        if abs(stamina[0] - start_cost[0]) > 2:
+            raise Halt("试炼详情体力与顶部体力不一致，拒绝扫荡。")
+        refill_cfg = ctx.config.get("stamina_refill") or {}
+        if stamina[0] < reserve + cost and refill_cfg.get("enabled") and not preview_only:
+            # Top-right stamina '+' is dimmed behind the trial modal; refill on the trial list page.
+            ctx.text(frame, "TOUCH TO EXIT", region=(500, 625, 780, 690), exact=True, reason="关闭试炼详情以补充体力")
+            frame = ctx.wait(lambda f: _trial_list_page(f, config), "试炼章节列表")
+            frame = ensure_stamina(ctx, frame, reserve + cost,
+                lambda f: _trial_list_page(f, config), preview_only=preview_only)
+            stage_word = _trial_stage_button(frame, config)
+            if stage_word is None:
+                raise Halt(f"补体力后未识别到试炼关卡「{config['stage']}」，停止操作。")
+            ctx.tap(frame, stage_word.center, f"重新选择 {config['stage']}")
+            frame = ctx.wait(lambda f: _trial_detail_modal(f, config), "试炼关卡详情")
+        else:
+            frame = ensure_stamina(ctx, frame, reserve + cost,
+                lambda f: _trial_detail_modal(f, config), preview_only=preview_only)
+        sweep_region = (640, 535, 815, 620)
+        detail_ready = lambda f: _trial_detail_modal(f, config)
+    else:
+        frame = ctx.wait(lambda f: f.has("限时活动", region=(230, 0, 440, 90)) and f.has(config["chapter"]), "活动关卡地图")
+        if not frame.has(config["stage"], region=(350, 70, 1100, 600)):
+            chapter = frame.find(config["chapter"], region=(1140, 180, 1279, 470), exact=True)
+            if chapter:
+                ctx.tap(frame, chapter.center, f"选择章节：{config['chapter']}")
+            frame = ctx.wait(lambda f: f.has(config["stage"], region=(350, 70, 1100, 600)), "指定活动关卡")
+        ctx.text(frame, config["stage"], region=(350, 70, 1100, 600), reason=f"选择 {config['stage']}")
+        frame = ctx.wait(lambda f: f.has("扫荡", region=(790, 600, 970, 710)) and f.has("作战准备"), "活动关卡详情")
+        if not frame.has(config["stage"], region=(790, 70, 1279, 180)):
+            raise Halt("关卡详情不是指定关卡，拒绝消耗体力。")
+        from .shops import field_integer
+        if field_integer(frame, (1160, 630, 1235, 690)) != cost:
+            raise Halt("活动关卡单次体力与配置不一致，未补体力或开始扫荡。")
+        stamina = frame.number_fraction((1080, 0, 1279, 85))
+        if stamina is None:
+            raise Halt("无法读清现有体力，拒绝扫荡。")
+        # This task clears existing stamina. Refill only for one sweep, once per
+        # entry; never turn it into a refill/clear loop.
+        frame = ensure_stamina(ctx, frame, reserve + cost,
+            lambda f: f.has(config["stage"], region=(790, 70, 1279, 180))
+                      and f.has("作战准备") and f.has("扫荡", region=(790, 600, 970, 710), exact=True),
+            preview_only=preview_only)
+        sweep_region = (790, 600, 970, 710)
+        detail_ready = lambda f: f.has(config["stage"], region=(790, 70, 1279, 180))
     stamina = frame.number_fraction((1080, 0, 1279, 85))
     if stamina is None:
         raise Halt("补体力后无法读清体力，未开始活动扫荡。")
@@ -328,7 +411,7 @@ def event(ctx: Context, *, preview_only: bool = False) -> None:
     use_max = reserve == 0 and count < 100
     # Open the sweep dialog only if the whole spend can also be settled and verified.
     spend_budget(ctx, 2 + (1 if use_max else count), EVENT_RESERVE, "活动扫荡")
-    ctx.text(frame, "扫荡", region=(790, 600, 970, 710), exact=True)
+    ctx.text(frame, "扫荡", region=sweep_region, exact=True)
     frame = ctx.wait(lambda f: f.all("扫荡次数", "开始扫荡"), "扫荡次数设置")
     if use_max:
         ctx.text(frame, "MAX", region=(755, 200, 845, 270), exact=True)
@@ -347,11 +430,11 @@ def event(ctx: Context, *, preview_only: bool = False) -> None:
     if preview_only:
         ctx.tap(frame, (280, 620), "取消活动扫荡预览，不消耗体力")
         frame = ctx.wait(lambda f: not f.has("开始扫荡", region=(430, 490, 830, 590))
-                         and f.has(config["stage"], region=(790, 70, 1279, 180)), "活动扫荡预览关闭")
+                         and detail_ready(f), "活动扫荡预览关闭")
         ctx.result("活动扫荡预览", "completed", f"{config['stage']} ×{actual}，体力{before}→{expected}的预览已核对并取消，没有提交扫荡或补体力。", frame)
         return
     ctx.check()
-    state["pending"] = {"event": config["name"], "stage": config["stage"],
+    state["pending"] = {"event": config["name"], "mode": mode, "stage": config["stage"],
                         "expires_at": config["expires_at"], "quantity": actual, "cost": cost,
                         "before_stamina": before, "expected_stamina": expected,
                         "created_at": datetime.now(CST).isoformat(), "evidence": evidence}
@@ -751,7 +834,8 @@ def missions(ctx: Context) -> None:
     ctx.text(frame, "任务", region=(1140, 250, 1279, 360), exact=True)
     frame = ctx.wait(lambda f: f.all("每日任务", "每周任务", "每月任务"), "任务页面")
     for period in ("每日任务", "每周任务", "每月任务"):
-        ctx.text(frame, period, region=(20, 100, 310, 420), exact=True)
+        # Calendar badges ([1]/[7]/[30]) can merge into the tab OCR box.
+        ctx.text(frame, period, region=(20, 100, 310, 420), exact=False)
         frame = ctx.wait(lambda f: f.find(*CLAIM_ALL, exact=True) is not None, period)
         collect_rewards(ctx, period, frame)
         frame = ctx.wait(lambda f: f.all("每日任务", "每周任务", "每月任务"), "返回任务列表")
@@ -765,7 +849,8 @@ def battle_pass(ctx: Context) -> None:
     ctx.text(frame, "任务", region=(780, 600, 1010, 710), exact=True, reason="查看通行证任务")
     frame = ctx.wait(lambda f: f.all("每日任务", "每周任务", "当期任务"), "通行证任务列表")
     for period in ("每日任务", "每周任务", "当期任务"):
-        ctx.text(frame, period, region=(20, 130, 315, 440), exact=True)
+        # Calendar badges ([1]/[7]/[30]) can merge into the tab OCR box (e.g. "[2]一每周任务").
+        ctx.text(frame, period, region=(20, 130, 315, 440), exact=False)
         frame = ctx.wait(lambda f: f.find(*CLAIM_ALL, exact=True) is not None, f"通行证{period}")
         collect_rewards(ctx, f"通行证{period}", frame)
         frame = ctx.wait(lambda f: f.all("每日任务", "每周任务", "当期任务"), "通行证任务列表")
@@ -776,6 +861,31 @@ def battle_pass(ctx: Context) -> None:
 
 def free_gifts(ctx: Context) -> None:
     from .free_gifts import free_gifts as run
+    run(ctx)
+
+
+def event_shop(ctx: Context) -> None:
+    from .snowstorm_shop import event_shop as run
+    run(ctx)
+
+
+def event_bartender(ctx: Context) -> None:
+    from .snowstorm_bartender import event_bartender as run
+    run(ctx)
+
+
+def event_story(ctx: Context) -> None:
+    from .snowstorm_story import event_story as run
+    run(ctx)
+
+
+def event_missions(ctx: Context) -> None:
+    from .snowstorm_missions import event_missions as run
+    run(ctx)
+
+
+def firelight(ctx: Context) -> None:
+    from .firelight import firelight as run
     run(ctx)
 
 
@@ -834,4 +944,4 @@ def resource_training(ctx: Context) -> None:
     resource_sweep(ctx, "resource_training")
 
 
-TASKS = [("base", "指挥室收菜", base), ("expedition", "远征", expedition), ("mail", "邮件", mail), ("friends", "好友", friends), ("free_gifts", "首页推荐免费礼包", free_gifts), ("shop_elite", "精英商店", elite_shop), ("shop_logistics", "后勤商店", logistics_shop), ("shop_union", "联合商店", union_shop), ("shop_master", "大师商店", master_shop), ("armor", "装甲进阶", armor), ("resource_beast", "异兽清剿", resource_beast), ("resource_core", "核心制造", resource_core), ("resource_training", "队员特训", resource_training), ("event", "活动扫荡", event), ("endurance", "续航计划", endurance), ("arena", "竞技场", arena), ("universe", "宇宙武道会", universe), ("bar_chat", "酒吧闲谈", bar_chat), ("bingo", "宾果巡礼", bingo), ("missions", "任务领奖", missions), ("pass", "通行证", battle_pass)]
+TASKS = [("base", "指挥室收菜", base), ("expedition", "远征", expedition), ("mail", "邮件", mail), ("friends", "好友", friends), ("free_gifts", "首页推荐免费礼包", free_gifts), ("shop_elite", "精英商店", elite_shop), ("shop_logistics", "后勤商店", logistics_shop), ("shop_union", "联合商店", union_shop), ("shop_master", "大师商店", master_shop), ("armor", "装甲进阶", armor), ("resource_beast", "异兽清剿", resource_beast), ("resource_core", "核心制造", resource_core), ("resource_training", "队员特训", resource_training), ("event", "活动扫荡", event), ("event_shop", "活动商店", event_shop), ("event_bartender", "全自动调酒机", event_bartender), ("event_story", "风雪薄明活动剧情", event_story), ("event_missions", "风雪薄明活动任务", event_missions), ("firelight", "不再停滞的火光", firelight), ("endurance", "续航计划", endurance), ("arena", "竞技场", arena), ("universe", "宇宙武道会", universe), ("bar_chat", "酒吧闲谈", bar_chat), ("bingo", "宾果巡礼", bingo), ("missions", "任务领奖", missions), ("pass", "通行证", battle_pass)]

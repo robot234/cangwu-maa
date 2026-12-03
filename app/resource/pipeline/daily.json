@@ -124,9 +124,9 @@
     },
     "max_hit": 1,
     "focus": {
-      "Node.Action.Starting": "开始：活动扫荡 · 闪耀之始-7",
-      "Node.Action.Succeeded": "完成：活动扫荡 · 闪耀之始-7",
-      "Node.Action.Failed": "已停止：活动扫荡 · 闪耀之始-7，请查看日志"
+      "Node.Action.Starting": "开始：活动扫荡 · 废墟上的方阵（地狱）",
+      "Node.Action.Succeeded": "完成：活动扫荡 · 废墟上的方阵（地狱）",
+      "Node.Action.Failed": "已停止：活动扫荡 · 废墟上的方阵（地狱），请查看日志"
     }
   },
   "CangwuEndurance": {
@@ -1412,6 +1412,343 @@
       "Node.Action.Starting": "开始：酒吧闲谈（限时）",
       "Node.Action.Succeeded": "完成：酒吧闲谈（限时）",
       "Node.Action.Failed": "已停止：酒吧闲谈（限时），请查看日志"
+    }
+  },
+  "CangwuEventMissions": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuTask",
+        "custom_action_param": {
+          "task": "event_missions"
+        }
+      }
+    },
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Starting": "开始：风雪薄明 · 活动任务（限时）",
+      "Node.Action.Succeeded": "完成：风雪薄明 · 活动任务（限时）",
+      "Node.Action.Failed": "已停止：风雪薄明 · 活动任务（限时），请查看日志"
+    }
+  },
+  "CangwuFirelight": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuTask",
+        "custom_action_param": {
+          "task": "firelight"
+        }
+      }
+    },
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Starting": "开始：不再停滞的火光（限时签到）",
+      "Node.Action.Succeeded": "完成：不再停滞的火光（限时签到）",
+      "Node.Action.Failed": "已停止：不再停滞的火光（限时签到），请查看日志"
+    }
+  },
+  "CangwuParam_event_shop_all": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": true,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_daily_shield": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": true,
+          "quantity": 5
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_elite_ticket": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_resonance_factor": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_bartender_token": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_echo_gold": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_echo_goruka": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_echo_purple": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_echo_blue": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_perfect_core10": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_core_block10": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_core_chip10": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_core_fragment10": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_energy_concentrate": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_star_fragment10": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_secret_report": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_snowstorm_cg": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_origin_stone10": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuParam_event_shop_shield1000": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuParameter",
+        "custom_action_param": {
+          "enabled": false,
+          "quantity": 0
+        }
+      }
+    }
+  },
+  "CangwuEventShop": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuTask",
+        "custom_action_param": {
+          "task": "event_shop"
+        }
+      }
+    },
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Starting": "开始：风雪薄明 · 活动商店（篝火酒吧）",
+      "Node.Action.Succeeded": "完成：风雪薄明 · 活动商店（篝火酒吧）",
+      "Node.Action.Failed": "已停止：风雪薄明 · 活动商店（篝火酒吧），请查看日志"
+    }
+  },
+  "CangwuEventBartender": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuTask",
+        "custom_action_param": {
+          "task": "event_bartender"
+        }
+      }
+    },
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Starting": "开始：风雪薄明 · 全自动调酒机（投币与炉边逸话）",
+      "Node.Action.Succeeded": "完成：风雪薄明 · 全自动调酒机（投币与炉边逸话）",
+      "Node.Action.Failed": "已停止：风雪薄明 · 全自动调酒机（投币与炉边逸话），请查看日志"
+    }
+  },
+  "CangwuEventStory": {
+    "recognition": "DirectHit",
+    "action": {
+      "type": "Custom",
+      "param": {
+        "custom_action": "CangwuTask",
+        "custom_action_param": {
+          "task": "event_story"
+        }
+      }
+    },
+    "max_hit": 1,
+    "focus": {
+      "Node.Action.Starting": "开始：风雪薄明 · 活动剧情（踏开雪幕）",
+      "Node.Action.Succeeded": "完成：风雪薄明 · 活动剧情（踏开雪幕）",
+      "Node.Action.Failed": "已停止：风雪薄明 · 活动剧情（踏开雪幕），请查看日志"
     }
   }
 }

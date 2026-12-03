@@ -208,7 +208,7 @@ class Vision:
         scaled = cv2.resize(image, (1280, 720), interpolation=cv2.INTER_AREA)
         frame = Frame(scaled, (width, height), self.ocr(scaled), png, self)
         modal = frame.has("开始代理", "开始扫荡", region=(430, 490, 830, 590))
-        if modal or frame.has("作战演习", "限时活动", region=(180, 0, 460, 90)):
+        if modal or frame.has("作战演习", "限时活动", "试炼章节", region=(180, 0, 460, 90)):
             # Dimmed resource icons can merge with counters. Re-read just the
             # digits at higher contrast instead of weakening confidence gates.
             regions = [(1123, 17, 1216, 64)]
