@@ -10,6 +10,34 @@ from .runtime import CST, ROOT, Context, Halt, NeedsSetup
 from .vision import Frame, Word, normalized, template_match
 
 CLAIM_ALL = ("一键领取", "-键领取", "键领取", "一建领取", "-建领取", "建领取", "一鍵領取", "-鍵領取", "鍵領取", "全部领取", "一键收取", "领取全部")
+CLAIM_ALL_REGION = (980, 600, 1279, 715)
+CLAIM_ALL_FUZZY = re.compile(r"[-—一二键建鍵健]{1,3}[领領]取")
+
+
+def _match_claim_all(frame: Frame, region: tuple[int, int, int, int] | None = None, *, confidence: float = .73) -> Word | None:
+    button = frame.find(*CLAIM_ALL, region=region, exact=True, confidence=confidence)
+    if button is not None:
+        return button
+    # Translucent disabled "一键领取" buttons over bright background art (such as the
+    # Battle Pass Santa hat trim) can garble the leading "一键" into variants like "键建领取".
+    box = region or CLAIM_ALL_REGION
+    for word in frame.words:
+        x, y = word.center
+        if (box[0] <= x <= box[2] and box[1] <= y <= box[3]
+                and word.confidence >= confidence
+                and CLAIM_ALL_FUZZY.fullmatch(normalized(word.text))):
+            return word
+    return None
+
+
+def find_claim_all(frame: Frame, region: tuple[int, int, int, int] | None = None, *, confidence: float = .73) -> Word | None:
+    button = _match_claim_all(frame, region=region, confidence=confidence)
+    if button is not None or frame.vision is None:
+        return button
+    # Re-read the claim-all button crop at 2x scale if whole-screen OCR missed it over bright art.
+    box = region or CLAIM_ALL_REGION
+    words = frame.vision.region_words(frame, box, scale=2)
+    return _match_claim_all(Frame(frame.image, frame.original_size, words, frame.png), region=box, confidence=confidence)
 
 
 def integer(frame: Frame, region: tuple[int, int, int, int]) -> int | None:
@@ -485,7 +513,7 @@ def endurance(ctx: Context) -> None:
     spent = frame.find("累计体力消耗", region=(560, 40, 900, 100))
     progress = normalized(spent.text).replace("累计体力消耗", "") if spent else ""
     ctx.save("endurance_before", frame)
-    button = frame.find(*CLAIM_ALL, region=(1040, 620, 1279, 710), exact=True)
+    button = find_claim_all(frame, region=(1040, 620, 1279, 710))
     if button is None:
         raise NeedsSetup("续航计划页面没有识别到一键领取按钮，已保留截图。")
     # The disabled and enabled button share the page's amber tint, so tap and
@@ -650,14 +678,14 @@ def collect_rewards(ctx: Context, name: str, frame: Frame) -> None:
         if frame.has("暂无邮件", "没有邮件", "邮件为空", "暂无可领取", "无可领取", "没有可领取", "已全部领取"):
             ctx.result(name, "completed" if claimed else "already_done", "已领取奖励。" if claimed else "当前没有可领取的奖励。", frame)
             return
-        button = frame.find(*CLAIM_ALL, exact=True)
+        button = find_claim_all(frame)
         if button is None:
             raise NeedsSetup(f"{name}页面未识别到批量领取按钮，已保留截图。")
         if not frame.colored(button, "orange") and not frame.colored(button, "blue"):
             ctx.result(name, "completed" if claimed else "already_done", "已领取当前可领的奖励。" if claimed else "批量领取按钮为未激活状态。", frame)
             return
         ctx.tap(frame, button.center, f"{name}：批量领取")
-        frame = ctx.wait(lambda f: f.reward() or f.has("暂无可领取", "无可领取", "没有可领取", "已全部领取") or ((b := f.find(*CLAIM_ALL, exact=True)) is not None and not f.colored(b, "orange") and not f.colored(b, "blue")), f"{name}领取结果")
+        frame = ctx.wait(lambda f: f.reward() or f.has("暂无可领取", "无可领取", "没有可领取", "已全部领取") or ((b := find_claim_all(f)) is not None and not f.colored(b, "orange") and not f.colored(b, "blue")), f"{name}领取结果")
     raise Halt(f"{name}连续领取超过上限，停止操作。")
 
 
@@ -836,7 +864,7 @@ def missions(ctx: Context) -> None:
     for period in ("每日任务", "每周任务", "每月任务"):
         # Calendar badges ([1]/[7]/[30]) can merge into the tab OCR box.
         ctx.text(frame, period, region=(20, 100, 310, 420), exact=False)
-        frame = ctx.wait(lambda f: f.find(*CLAIM_ALL, exact=True) is not None, period)
+        frame = ctx.wait(lambda f: find_claim_all(f) is not None, period)
         collect_rewards(ctx, period, frame)
         frame = ctx.wait(lambda f: f.all("每日任务", "每周任务", "每月任务"), "返回任务列表")
         frame = collect_mission_points(ctx, period, frame)
@@ -851,7 +879,7 @@ def battle_pass(ctx: Context) -> None:
     for period in ("每日任务", "每周任务", "当期任务"):
         # Calendar badges ([1]/[7]/[30]) can merge into the tab OCR box (e.g. "[2]一每周任务").
         ctx.text(frame, period, region=(20, 130, 315, 440), exact=False)
-        frame = ctx.wait(lambda f: f.find(*CLAIM_ALL, exact=True) is not None, f"通行证{period}")
+        frame = ctx.wait(lambda f: find_claim_all(f) is not None, f"通行证{period}")
         collect_rewards(ctx, f"通行证{period}", frame)
         frame = ctx.wait(lambda f: f.all("每日任务", "每周任务", "当期任务"), "通行证任务列表")
     ctx.text(frame, "奖励", region=(780, 600, 1010, 710), exact=True, reason="查看通行证等级奖励")

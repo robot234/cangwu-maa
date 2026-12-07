@@ -2,7 +2,7 @@
   "interface_version": 2,
   "name": "CangwuMaa",
   "label": "苍雾世界 · 日常助手",
-  "version": "0.4.16",
+  "version": "0.4.17",
   "description": "description.md",
   "welcome": "welcome.md",
   "icon": "icon.png",
@@ -1629,13 +1629,13 @@
     },
     {
       "name": "event_story",
-      "label": "踏开雪幕 · 活动剧情（自动跳过）",
+      "label": "踏开雪幕 · 活动剧情与故事作战",
       "entry": "CangwuEventStory",
       "group": [
         "风雪薄明"
       ],
       "default_check": true,
-      "description": "风雪薄明 → 踏开雪幕（故事章节）：自动推进并跳过所有已解锁的0体力活动剧情、领取首通奖励；遇到作战关卡自动停止不手打。"
+      "description": "风雪薄明 → 踏开雪幕（故事章节）：横向扫描全部已解锁章节，自动跳过剧情并沿用当前阵型自动推完故事作战与首通奖励；仅使用现有体力，体力不足自动留待次日继续，不补体力。"
     },
     {
       "name": "event_missions",

@@ -305,6 +305,10 @@ class Context:
                 self.text(frame, "取消", region=(300, 460, 620, 560), exact=True, reason="关闭未提交的商品兑换窗口")
                 self.wait(lambda f: not f.has("是否购买", region=(350, 140, 850, 225)), "商品兑换窗口关闭")
                 continue
+            if frame.has("战斗胜利", "作战胜利", "战斗失败", "作战失败", region=(80, 40, 600, 220)) and frame.has("返回", region=(650, 560, 1220, 705), exact=True):
+                self.text(frame, "返回", region=(650, 560, 1220, 705), exact=True, reason="离开战斗结算页面")
+                self.wait(lambda f: not f.has("战斗胜利", "作战胜利", "战斗失败", "作战失败", region=(80, 40, 600, 220)), "离开战斗结算")
+                continue
             if frame.has("作战开始", region=(900, 540, 1260, 710)) and frame.has("阵型", region=(0, 120, 100, 220)):
                 self.tap(frame, (25, 38), "离开作战布阵页面")
                 self.wait(lambda f: not f.has("作战开始", region=(900, 540, 1260, 710)), "返回上一页")
